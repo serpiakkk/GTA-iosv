@@ -1,6 +1,5 @@
-# Builds YOUR unsigned IPA from YOUR game files on YOUR server.
-# Run it from the Actions tab of your own PRIVATE copy of this repository.
-name: Build my IPA
+# Build a VANTA IPA from your own game files on your own server.
+name: Build VANTA IPA
 
 on:
   workflow_dispatch:
@@ -14,21 +13,23 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 240
+    permissions:
+      contents: read
     steps:
       - name: Refuse to build in a public repository
         if: ${{ !github.event.repository.private }}
         run: |
-          echo "::error::Make your copy of this repository PRIVATE first. The app you build contains the game engine from your own files, and public build results can be downloaded by anyone."
+          echo "::error::Make this repository PRIVATE before building. The build uses your own game files."
           exit 1
 
       - uses: actions/checkout@v4
 
-      - name: Join your tailnet (to reach your game-file server)
+      - name: Join your tailnet
         uses: tailscale/github-action@v4
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
 
-      - name: Check your server answers
+      - name: Check your server
         env:
           SERVER: ${{ secrets.GAME_SERVER_URL }}
         run: |
@@ -36,13 +37,13 @@ jobs:
             if curl -sfI "$SERVER/data/manifest.json" > /dev/null; then echo "Server reachable."; exit 0; fi
             sleep 5
           done
-          echo "::error::Can't reach $SERVER/data/manifest.json from the build machine. Is your server running and is GAME_SERVER_URL right?"
+          echo "::error::Cannot reach the game-file manifest. Check GAME_SERVER_URL and your server."
           exit 1
 
       - name: Install build tools
         run: brew install xcodegen
 
-      - name: Use this repository's prebuilt shader translator, if it has one
+      - name: Use this repository's prebuilt shader translator, if available
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -50,10 +51,10 @@ jobs:
             echo "PGMSL_PREBUILT_URL=file://$RUNNER_TEMP/pgmsl-macos-arm64.tar.gz" >> "$GITHUB_ENV"
           fi
 
-      - name: Make sure the Metal shader compiler is installed
+      - name: Install Metal compiler
         run: xcrun -sdk iphoneos metal --version > /dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
 
-      - name: Build the IPA (about 25 minutes)
+      - name: Build VANTA IPA
         env:
           SERVER: ${{ secrets.GAME_SERVER_URL }}
           JOBS: "2"
@@ -61,7 +62,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GTA5Port-ipa
-          path: GTA5Port.ipa
+          name: VANTA-ipa
+          path: VANTA.ipa
           retention-days: 3
-
