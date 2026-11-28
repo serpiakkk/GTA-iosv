@@ -4,8 +4,6 @@ options:
     iOS: "17.0"
 settings:
   base:
-    # Your Apple team only matters for signing on a Mac (scripts/build_ipa.sh
-    # builds an unsigned IPA that AltStore/SideStore signs with your Apple ID).
     DEVELOPMENT_TEAM: ""
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
@@ -66,23 +64,20 @@ targets:
       - sdk: AVFAudio.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.playgta5ios.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.serpiakkk.vanta
         PRODUCT_NAME: PlayGTA5Native
         TARGETED_DEVICE_FAMILY: "1,2"
-        # Paid Apple developer accounts can use App/Full.entitlements (more
-        # memory); free Apple IDs cannot, so the default asks for nothing.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: App/Free.entitlements
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: GTA V Port
-        CFBundleShortVersionString: "1.1"
-        # Your game-file server may be a plain-http address on your tailnet.
+        CFBundleDisplayName: VANTA
+        CFBundleShortVersionString: "1.0"
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-        # Filled in by the cloud build so you don't have to type it.
         PGDefaultAssetServer: ""
-        CFBundleVersion: "2"
+        CFBundleVersion: "1"
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations:
