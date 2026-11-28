@@ -9,15 +9,8 @@ final class VantaLauncherViewController: UIViewController {
     private let panel = UIColor(red: 0.075, green: 0.09, blue: 0.11, alpha: 1)
     private let muted = UIColor(red: 0.57, green: 0.62, blue: 0.67, alpha: 1)
     private let gradient = CAGradientLayer()
-    private let connectionLabel = UILabel()
-    private let deviceLabel = UILabel()
-    private let presetLabel = UILabel()
-    private let serverAction = UIButton(type: .system)
     private let launchAction = UIButton(type: .system)
     private let modeButtons = [GameMode.story: UIButton(type: .system), GameMode.sandbox: UIButton(type: .system)]
-    private let fps30 = UIButton(type: .system)
-    private let fps60 = UIButton(type: .system)
-    private let graphicsAction = UIButton(type: .system)
 
     override var prefersStatusBarHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
@@ -103,21 +96,14 @@ final class VantaLauncherViewController: UIViewController {
         slash.font = .systemFont(ofSize: 10, weight: .bold)
         slash.textColor = muted
         let topSpacer = UIView()
-        let live = UILabel()
-        live.text = "●  NATIVE ENGINE"
-        live.font = .monospacedSystemFont(ofSize: 10, weight: .bold)
-        live.textColor = UIColor(red: 0.45, green: 0.82, blue: 0.62, alpha: 1)
-        let settings = smallButton("SETTINGS", symbol: "slider.horizontal.3") { [weak self] in self?.openSettings() }
         top.addArrangedSubview(brand)
         top.addArrangedSubview(slash)
         top.addArrangedSubview(topSpacer)
-        top.addArrangedSubview(live)
-        top.addArrangedSubview(settings)
         content.addArrangedSubview(top)
         top.heightAnchor.constraint(equalToConstant: 34).isActive = true
 
         let body = UIStackView()
-        body.axis = .horizontal
+        body.axis = .vertical
         body.spacing = 12
         body.alignment = .fill
         content.addArrangedSubview(body)
@@ -131,7 +117,7 @@ final class VantaLauncherViewController: UIViewController {
         hero.backgroundColor = UIColor(red: 0.105, green: 0.12, blue: 0.14, alpha: 1)
         styleCard(hero, radius: 20, border: UIColor.white.withAlphaComponent(0.08))
         left.addArrangedSubview(hero)
-        hero.heightAnchor.constraint(equalToConstant: 130).isActive = true
+        hero.heightAnchor.constraint(equalToConstant: 205).isActive = true
 
         let eyebrow = UILabel()
         eyebrow.text = "YOUR WORLD. YOUR RULES."
@@ -200,23 +186,7 @@ final class VantaLauncherViewController: UIViewController {
             modes.addArrangedSubview(button)
         }
         left.addArrangedSubview(modes)
-        modes.heightAnchor.constraint(equalToConstant: 56).isActive = true
-
-        let actions = UIStackView()
-        actions.axis = .horizontal
-        actions.spacing = 8
-        actions.distribution = .fillEqually
-        serverAction.setTitle("  GAME FILE SERVER", for: .normal)
-        serverAction.setImage(UIImage(systemName: "server.rack"), for: .normal)
-        styleOutlineButton(serverAction)
-        serverAction.addAction(UIAction { [weak self] _ in self?.configureServer() }, for: .touchUpInside)
-        let files = smallButton("GAME FILES", symbol: "folder") { [weak self] in self?.openSettings() }
-        let tune = smallButton("AUTO TUNE", symbol: "gauge.with.dots.needle.67percent") { [weak self] in self?.autoTune() }
-        actions.addArrangedSubview(serverAction)
-        actions.addArrangedSubview(files)
-        actions.addArrangedSubview(tune)
-        left.addArrangedSubview(actions)
-        actions.heightAnchor.constraint(equalToConstant: 34).isActive = true
+        modes.heightAnchor.constraint(equalToConstant: 82).isActive = true
 
         let footer = UIStackView()
         footer.axis = .horizontal
@@ -234,106 +204,6 @@ final class VantaLauncherViewController: UIViewController {
         footer.addArrangedSubview(footerSpace)
         footer.addArrangedSubview(version)
         left.addArrangedSubview(footer)
-
-        let right = UIStackView()
-        right.axis = .vertical
-        right.spacing = 10
-        body.addArrangedSubview(right)
-        right.widthAnchor.constraint(equalToConstant: 218).isActive = true
-
-        let status = UIView()
-        status.backgroundColor = panel
-        styleCard(status, radius: 17, border: UIColor.white.withAlphaComponent(0.07))
-        right.addArrangedSubview(status)
-        status.heightAnchor.constraint(equalToConstant: 108).isActive = true
-        let statusTitle = sectionTitle("SYSTEM STATUS")
-        let dot = UILabel()
-        dot.text = "●"
-        dot.textColor = UIColor(red: 0.45, green: 0.82, blue: 0.62, alpha: 1)
-        let statusRow = UIStackView(arrangedSubviews: [statusTitle, UIView(), dot])
-        statusRow.translatesAutoresizingMaskIntoConstraints = false
-        status.addSubview(statusRow)
-        connectionLabel.font = .systemFont(ofSize: 12, weight: .bold)
-        connectionLabel.textColor = .white
-        connectionLabel.numberOfLines = 1
-        deviceLabel.font = .systemFont(ofSize: 9, weight: .medium)
-        deviceLabel.textColor = muted
-        deviceLabel.numberOfLines = 2
-        presetLabel.font = .systemFont(ofSize: 10, weight: .semibold)
-        presetLabel.textColor = accent
-        let statusStack = UIStackView(arrangedSubviews: [connectionLabel, deviceLabel, presetLabel])
-        statusStack.axis = .vertical
-        statusStack.spacing = 5
-        statusStack.translatesAutoresizingMaskIntoConstraints = false
-        status.addSubview(statusStack)
-        NSLayoutConstraint.activate([
-            statusRow.leadingAnchor.constraint(equalTo: status.leadingAnchor, constant: 14),
-            statusRow.trailingAnchor.constraint(equalTo: status.trailingAnchor, constant: -14),
-            statusRow.topAnchor.constraint(equalTo: status.topAnchor, constant: 13),
-            statusStack.leadingAnchor.constraint(equalTo: status.leadingAnchor, constant: 14),
-            statusStack.trailingAnchor.constraint(equalTo: status.trailingAnchor, constant: -14),
-            statusStack.topAnchor.constraint(equalTo: statusRow.bottomAnchor, constant: 12)
-        ])
-
-        let performance = UIView()
-        performance.backgroundColor = panel
-        styleCard(performance, radius: 17, border: UIColor.white.withAlphaComponent(0.07))
-        right.addArrangedSubview(performance)
-        performance.heightAnchor.constraint(equalToConstant: 130).isActive = true
-        let perfTitle = sectionTitle("PERFORMANCE")
-        perfTitle.translatesAutoresizingMaskIntoConstraints = false
-        performance.addSubview(perfTitle)
-        let fpsCaption = UILabel()
-        fpsCaption.text = "FRAME RATE LIMIT"
-        fpsCaption.font = .systemFont(ofSize: 9, weight: .bold)
-        fpsCaption.textColor = muted
-        let fpsRow = UIStackView(arrangedSubviews: [fpsCaption, UIView(), fps30, fps60])
-        fpsRow.axis = .horizontal
-        fpsRow.alignment = .center
-        fpsRow.spacing = 5
-        fpsRow.translatesAutoresizingMaskIntoConstraints = false
-        performance.addSubview(fpsRow)
-        let graphicsCaption = UILabel()
-        graphicsCaption.text = "GRAPHICS PRESET"
-        graphicsCaption.font = .systemFont(ofSize: 9, weight: .bold)
-        graphicsCaption.textColor = muted
-        graphicsCaption.translatesAutoresizingMaskIntoConstraints = false
-        performance.addSubview(graphicsCaption)
-        var graphicsConfig = UIButton.Configuration.gray()
-        graphicsConfig.cornerStyle = .medium
-        graphicsConfig.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 9, bottom: 7, trailing: 9)
-        graphicsAction.configuration = graphicsConfig
-        graphicsAction.contentHorizontalAlignment = .leading
-        graphicsAction.titleLabel?.font = .systemFont(ofSize: 10, weight: .bold)
-        graphicsAction.translatesAutoresizingMaskIntoConstraints = false
-        performance.addSubview(graphicsAction)
-        NSLayoutConstraint.activate([
-            perfTitle.leadingAnchor.constraint(equalTo: performance.leadingAnchor, constant: 14),
-            perfTitle.topAnchor.constraint(equalTo: performance.topAnchor, constant: 12),
-            fpsRow.leadingAnchor.constraint(equalTo: performance.leadingAnchor, constant: 14),
-            fpsRow.trailingAnchor.constraint(equalTo: performance.trailingAnchor, constant: -14),
-            fpsRow.topAnchor.constraint(equalTo: perfTitle.bottomAnchor, constant: 10),
-            fps30.widthAnchor.constraint(equalToConstant: 42),
-            fps60.widthAnchor.constraint(equalToConstant: 42),
-            graphicsCaption.leadingAnchor.constraint(equalTo: performance.leadingAnchor, constant: 14),
-            graphicsCaption.topAnchor.constraint(equalTo: fpsRow.bottomAnchor, constant: 10),
-            graphicsAction.leadingAnchor.constraint(equalTo: performance.leadingAnchor, constant: 14),
-            graphicsAction.trailingAnchor.constraint(equalTo: performance.trailingAnchor, constant: -14),
-            graphicsAction.topAnchor.constraint(equalTo: graphicsCaption.bottomAnchor, constant: 4),
-            graphicsAction.heightAnchor.constraint(equalToConstant: 30)
-        ])
-
-        fps30.addAction(UIAction { [weak self] _ in self?.setFPS(false) }, for: .touchUpInside)
-        fps60.addAction(UIAction { [weak self] _ in self?.setFPS(true) }, for: .touchUpInside)
-        configureFPSButton(fps30, title: "30")
-        configureFPSButton(fps60, title: "60")
-
-        let notice = UILabel()
-        notice.text = "Performance varies by device, memory and thermal conditions."
-        notice.font = .systemFont(ofSize: 9, weight: .regular)
-        notice.textColor = muted
-        notice.numberOfLines = 2
-        right.addArrangedSubview(notice)
 
         NSLayoutConstraint.activate([
             body.heightAnchor.constraint(equalTo: content.heightAnchor, constant: -46)
@@ -387,29 +257,6 @@ final class VantaLauncherViewController: UIViewController {
         button.layer.borderColor = UIColor.white.withAlphaComponent(0.09).cgColor
     }
 
-    private func smallButton(_ title: String, symbol: String, action: @escaping () -> Void) -> UIButton {
-        let b = UIButton(type: .system)
-        b.setTitle("  " + title, for: .normal)
-        b.setImage(UIImage(systemName: symbol), for: .normal)
-        b.tintColor = .white
-        b.titleLabel?.font = .systemFont(ofSize: 9, weight: .bold)
-        b.backgroundColor = panel
-        b.layer.cornerRadius = 10
-        b.layer.borderWidth = 1
-        b.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
-        b.addAction(UIAction { _ in action() }, for: .touchUpInside)
-        return b
-    }
-
-    private func configureFPSButton(_ button: UIButton, title: String) {
-        var c = UIButton.Configuration.filled()
-        c.title = title
-        c.cornerStyle = .medium
-        c.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 8, bottom: 5, trailing: 8)
-        button.configuration = c
-        button.titleLabel?.font = .systemFont(ofSize: 10, weight: .bold)
-    }
-
     private func refresh() {
         let mode = settings.gameMode
         for (candidate, button) in modeButtons {
@@ -419,7 +266,7 @@ final class VantaLauncherViewController: UIViewController {
             c.image = UIImage(systemName: candidate == .story ? "book.closed.fill" : "map.fill")
             c.imagePadding = 8
             c.cornerStyle = .large
-            c.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 10)
+            c.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 14)
             c.baseBackgroundColor = candidate == mode ? accent.withAlphaComponent(0.20) : panel
             c.baseForegroundColor = candidate == mode ? .white : muted
             button.configuration = c
@@ -427,52 +274,6 @@ final class VantaLauncherViewController: UIViewController {
             button.layer.borderWidth = 1
             button.layer.borderColor = (candidate == mode ? accent.withAlphaComponent(0.75) : UIColor.white.withAlphaComponent(0.07)).cgColor
         }
-
-        let serverReady = validServer(settings.assetServer)
-        connectionLabel.text = serverReady ? "FILE SERVER CONFIGURED" : "FILE SERVER REQUIRED"
-        connectionLabel.textColor = serverReady ? UIColor(red: 0.45, green: 0.82, blue: 0.62, alpha: 1) : UIColor(red: 1, green: 0.63, blue: 0.35, alpha: 1)
-        serverAction.setTitle(serverReady ? "  SERVER CONFIGURED" : "  CONFIGURE SERVER", for: .normal)
-        deviceLabel.text = settings.tier.summary
-        presetLabel.text = "RECOMMENDED  ·  " + settings.tier.recommended.title.uppercased()
-        launchAction.isEnabled = serverReady
-        launchAction.alpha = serverReady ? 1 : 0.55
-
-        var config = graphicsAction.configuration ?? .gray()
-        config.title = settings.graphicsPreset.title + "  ·  " + String(settings.graphicsPreset.height) + "p"
-        graphicsAction.configuration = config
-        let menu = UIMenu(children: settings.tier.allowed.map { preset in
-            UIAction(title: preset.title + " · " + String(preset.height) + "p", state: preset == settings.graphicsPreset ? .on : .off) { [weak self] _ in
-                self?.settings.graphicsPreset = preset
-                self?.refresh()
-            }
-        })
-        graphicsAction.menu = menu
-        graphicsAction.showsMenuAsPrimaryAction = true
-        let fpsOn = settings.sixtyFPS
-        styleFPS(fps30, selected: !fpsOn)
-        styleFPS(fps60, selected: fpsOn)
-    }
-
-    private func styleFPS(_ button: UIButton, selected: Bool) {
-        var c = button.configuration ?? .filled()
-        c.baseBackgroundColor = selected ? accent : UIColor.white.withAlphaComponent(0.07)
-        c.baseForegroundColor = selected ? UIColor.black : UIColor.white
-        button.configuration = c
-    }
-
-    private func setFPS(_ enabled: Bool) {
-        settings.sixtyFPS = enabled
-        refresh()
-    }
-
-    private func autoTune() {
-        settings.graphicsPreset = settings.tier.recommended
-        settings.sixtyFPS = false
-        settings.resolutionScale = 0.85
-        refresh()
-        let alert = UIAlertController(title: "VANTA optimized", message: "Applied the device-recommended graphics preset, 30 FPS limit and 85% render scale. Actual performance depends on device temperature and available memory.", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
     }
 
     private func validServer(_ value: String) -> Bool {
