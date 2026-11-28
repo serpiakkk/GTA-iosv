@@ -495,9 +495,10 @@ final class VantaLauncherViewController: UIViewController {
                 self?.showMessage("Invalid server address", "Use a complete http:// or https:// address.")
                 return
             }
-            self.settings.assetServer = value
+            let normalized = value.hasSuffix("/") ? String(value.dropLast()) : value
+            self.settings.assetServer = normalized
             self.refresh()
-            self.checkServer(value)
+            self.checkServer(normalized)
         })
         present(alert, animated: true)
     }
@@ -505,7 +506,7 @@ final class VantaLauncherViewController: UIViewController {
     private func checkServer(_ address: String) {
         guard let url = URL(string: address + "/data/manifest.json") else { return }
         var request = URLRequest(url: url)
-        request.httpMethod = "HEAD"
+        request.httpMethod = "GET"
         request.timeoutInterval = 8
         URLSession.shared.dataTask(with: request) { [weak self] _, response, error in
             DispatchQueue.main.async {
