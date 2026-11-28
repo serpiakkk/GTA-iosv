@@ -224,7 +224,6 @@ final class NativePortViewController: UIViewController, MTKViewDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.showSettings() }
         }
         if launchImmediately || ProcessInfo.processInfo.arguments.contains("--boot-engine") {
-            diagnosticsOverlay?.isHidden = true
             DispatchQueue.main.async { self.startEngine() }
         }
     }
