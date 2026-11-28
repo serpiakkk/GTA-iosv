@@ -31,6 +31,8 @@ final class NativePortViewController: UIViewController, MTKViewDelegate {
     private let settingsButton = UIButton(type: .system)
     private let serverButton = UIButton(type: .system)
     private var engineStarted = false
+    /// Set by the VANTA launcher to enter the engine directly.
+    var launchImmediately = false
     private var bootedPreset = GameSettings.shared.graphicsPreset
     private var bootedMode: GameMode?
     private let modePicker = UISegmentedControl(items: GameMode.allCases.map(\.title))
@@ -83,11 +85,11 @@ final class NativePortViewController: UIViewController, MTKViewDelegate {
         view.addSubview(metalView)
 
         let title = UILabel()
-        title.text = "GTA V Port"
+        title.text = "VANTA"
         title.font = .systemFont(ofSize: 34, weight: .bold)
         title.textColor = .white
         let subtitle = UILabel()
-        subtitle.text = "Fan project · runs your own game files from your own server"
+        subtitle.text = "Native game runtime · personal build"
         subtitle.font = .preferredFont(forTextStyle: .subheadline)
         subtitle.textColor = .lightGray
         controllerLabel.text = "Controller: none connected"
@@ -221,7 +223,8 @@ final class NativePortViewController: UIViewController, MTKViewDelegate {
         if ProcessInfo.processInfo.arguments.contains("--open-settings") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.showSettings() }
         }
-        if ProcessInfo.processInfo.arguments.contains("--boot-engine") {
+        if launchImmediately || ProcessInfo.processInfo.arguments.contains("--boot-engine") {
+            diagnosticsOverlay?.isHidden = true
             DispatchQueue.main.async { self.startEngine() }
         }
     }
