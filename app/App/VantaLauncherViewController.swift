@@ -131,7 +131,7 @@ final class VantaLauncherViewController: UIViewController {
         hero.backgroundColor = UIColor(red: 0.105, green: 0.12, blue: 0.14, alpha: 1)
         styleCard(hero, radius: 20, border: UIColor.white.withAlphaComponent(0.08))
         left.addArrangedSubview(hero)
-        hero.heightAnchor.constraint(equalToConstant: 158).isActive = true
+        hero.heightAnchor.constraint(equalToConstant: 130).isActive = true
 
         let eyebrow = UILabel()
         eyebrow.text = "YOUR WORLD. YOUR RULES."
@@ -200,7 +200,7 @@ final class VantaLauncherViewController: UIViewController {
             modes.addArrangedSubview(button)
         }
         left.addArrangedSubview(modes)
-        modes.heightAnchor.constraint(equalToConstant: 66).isActive = true
+        modes.heightAnchor.constraint(equalToConstant: 56).isActive = true
 
         let actions = UIStackView()
         actions.axis = .horizontal
@@ -216,7 +216,7 @@ final class VantaLauncherViewController: UIViewController {
         actions.addArrangedSubview(files)
         actions.addArrangedSubview(tune)
         left.addArrangedSubview(actions)
-        actions.heightAnchor.constraint(equalToConstant: 38).isActive = true
+        actions.heightAnchor.constraint(equalToConstant: 34).isActive = true
 
         let footer = UIStackView()
         footer.axis = .horizontal
@@ -245,7 +245,7 @@ final class VantaLauncherViewController: UIViewController {
         status.backgroundColor = panel
         styleCard(status, radius: 17, border: UIColor.white.withAlphaComponent(0.07))
         right.addArrangedSubview(status)
-        status.heightAnchor.constraint(equalToConstant: 126).isActive = true
+        status.heightAnchor.constraint(equalToConstant: 108).isActive = true
         let statusTitle = sectionTitle("SYSTEM STATUS")
         let dot = UILabel()
         dot.text = "●"
@@ -279,7 +279,7 @@ final class VantaLauncherViewController: UIViewController {
         performance.backgroundColor = panel
         styleCard(performance, radius: 17, border: UIColor.white.withAlphaComponent(0.07))
         right.addArrangedSubview(performance)
-        performance.heightAnchor.constraint(equalToConstant: 144).isActive = true
+        performance.heightAnchor.constraint(equalToConstant: 130).isActive = true
         let perfTitle = sectionTitle("PERFORMANCE")
         perfTitle.translatesAutoresizingMaskIntoConstraints = false
         performance.addSubview(perfTitle)
